@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ledger Audit Dashboard</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0f766e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    h2 {
+      margin: 24px 0 10px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .card .label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card .value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: #f9fafb;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    code { font-size: 0.82rem; color: #374151; }
+
+    .error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      button, .no-print { display: none !important; }
+      .panel { overflow-x: visible; border-color: #d1d5db; }
+      .card { border-color: #d1d5db; }
+      table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Ledger Audit Dashboard</h1>
+        <div class="meta" id="generated-at">Loading report.json...</div>
+      </div>
+      <button id="print-btn" type="button">Print Report</button>
+
+      <div style="display: flex; gap: 8px;">
+        <button id="csv-btn" type="button">New CSV</button>
+        <button id="print-btn" type="button">Print Report</button>
+      </div>
+
+    </header>
+
+    <div class="error" id="error-box"></div>
+
+    <section class="grid">
+      <div class="card">
+        <div class="label">Total Imported</div>
+        <div class="value" id="total-inr">Rs. 0.00</div>
+      </div>
+      <div class="card">
+        <div class="label">Files Imported</div>
+        <div class="value" id="files-count">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Rows Imported</div>
+        <div class="value" id="rows-count">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Dups Skipped</div>
+        <div class="value" id="dups-count">0</div>
+      </div>
+    </section>
+
+    <h2>Imported Files</h2>
+    <section class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Run</th>
+            <th class="num">Rows</th>
+            <th class="num">Amount (INR)</th>
+            <th>SHA-256</th>
+          </tr>
+        </thead>
+        <tbody id="files-tbody">
+          <tr><td colspan="5">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2>Batch Runs History</h2>
+    <section class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Run ID</th>
+            <th class="num">Imported</th>
+            <th class="num">Dup Skipped</th>
+            <th class="num">Rows</th>
+            <th class="num">New Total (INR)</th>
+            <th>Created At</th>
+          </tr>
+        </thead>
+        <tbody id="runs-tbody">
+          <tr><td colspan="6">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
