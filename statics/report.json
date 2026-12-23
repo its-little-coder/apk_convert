@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-12-23 06:26:46 UTC",
+  "source_db": "ledger_audit.db",
+  "summary": {
+    "total_paise": 1449925,
+    "files_imported": 2,
+    "rows_imported": 3,
+    "files_skipped_dup": 2,
+    "runs_count": 2
+  },
+  "runs": [
+    {
+      "id": 2,
+      "files_imported": 0,
+      "files_skipped_dup": 2,
+      "rows_imported": 0,
+      "total_paise": 0,
+      "created_at": "2026-12-23 06:17:21"
+    },
+    {
+      "id": 1,
+      "files_imported": 2,
+      "files_skipped_dup": 0,
+      "rows_imported": 3,
+      "total_paise": 1449925,
+      "created_at": "2026-12-23 06:16:09"
+    }
+  ],
+  "files": [
+    {
+      "id": 2,
+      "batch_run_id": 1,
+      "file_name": "2026_12_expenses.csv",
+      "sha256": "9b0618247d53d70356be3943cfc72f3de9a52ee4a774854a3377557b208c5d42",
+      "row_count": 2,
+      "total_paise": 249925,
+      "imported_at": "2026-12-23 06:16:09"
+    },
+    {
+      "id": 1,
+      "batch_run_id": 1,
+      "file_name": "2026_11_expenses.csv",
+      "sha256": "81d6c4dd82acad8ca5674f96ed39df14d12e3a14ef681e3b191b77129c695296",
+      "row_count": 1,
+      "total_paise": 1200000,
+      "imported_at": "2026-12-23 06:16:09"
+    }
+  ]
+}
